@@ -31,7 +31,7 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
 }
 
 @UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate, NFCTagReaderSessionDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, FlutterSceneLifeCycleDelegate, NFCTagReaderSessionDelegate {
     private let CHANNEL = "com.antigravity.nfc_tag_master/nfc"
     private var nfcSession: NFCTagReaderSession?
     private var pendingResult: FlutterResult?
@@ -53,6 +53,7 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
     private var authenticating = false
     private var privacyCover: UIView?
     private var pendingLaunchAction: String?
+    private var launchObserver: NSObjectProtocol?
 
     // Texts for the system NFC sheet in the app's chosen language, sent by
     // Flutter with each call; the Turkish fallbacks are only used if missing.
@@ -66,8 +67,29 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        let nfcChannel = FlutterMethodChannel(name: CHANNEL, binaryMessenger: controller.binaryMessenger)
+        // App Intents still post a process-wide notification, independently of UI scenes.
+        launchObserver = NotificationCenter.default.addObserver(
+            forName: .nfcLaunchAction, object: nil, queue: .main
+        ) { [weak self] note in
+            if let action = note.object as? String {
+                self?.queueLaunchAction(action)
+            }
+        }
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    deinit {
+        if let launchObserver {
+            NotificationCenter.default.removeObserver(launchObserver)
+        }
+    }
+
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        engineBridge.pluginRegistry.registrar(forPlugin: "NfcTagMasterLaunchSceneBridge")?.addSceneDelegate(self)
+
+        let messenger = engineBridge.applicationRegistrar.messenger()
+        let nfcChannel = FlutterMethodChannel(name: CHANNEL, binaryMessenger: messenger)
 
         nfcChannel.setMethodCallHandler({ [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
             guard let self = self else { return }
@@ -230,7 +252,7 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
             }
         })
 
-        let launchChannel = FlutterMethodChannel(name: "com.antigravity.nfc_tag_master/launch", binaryMessenger: controller.binaryMessenger)
+        let launchChannel = FlutterMethodChannel(name: "com.antigravity.nfc_tag_master/launch", binaryMessenger: messenger)
         launchChannel.setMethodCallHandler({ [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
             guard let self = self else { return }
             if call.method == "takeLaunchAction" {
@@ -313,29 +335,28 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
         })
         self.launchChannel = launchChannel
         self.companion = CompanionBridge(channel: launchChannel)
+    }
 
-        NotificationCenter.default.addObserver(forName: .nfcLaunchAction, object: nil, queue: .main) { [weak self] note in
-            if let action = note.object as? String {
-                self?.queueLaunchAction(action)
-            }
-        }
+    // These are Flutter's plugin lifecycle callbacks. Returning true only for our
+    // own scheme/action consumes it once; unknown URLs continue to other handlers.
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions?
+    ) -> Bool {
+        handleLaunchContexts(connectionOptions?.urlContexts ?? [])
+    }
 
-        NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.showPrivacyCover()
-        }
-        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.showPrivacyCover(force: true)
-        }
-        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.removePrivacyCover()
-        }
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+        handleLaunchContexts(URLContexts)
+    }
 
-        if let url = launchOptions?[.url] as? URL {
-            handleLaunchUrl(url)
-        }
-
-        GeneratedPluginRegistrant.register(with: self)
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    private func handleLaunchContexts(_ contexts: Set<UIOpenURLContext>) -> Bool {
+        // UIKit normally provides one URL. Stop at the first handled action so a
+        // single delivery cannot launch NFC twice.
+        contexts
+            .sorted { $0.url.absoluteString < $1.url.absoluteString }
+            .contains { handleLaunchUrl($0.url) }
     }
 
     override func application(
@@ -360,12 +381,9 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
 
     /// Blurs the app in the app switcher. The NFC sheet and Face ID prompt also
     /// make the app inactive, so those only cover once it really backgrounds.
-    private func showPrivacyCover(force: Bool = false) {
-        guard privacyCoverEnabled, privacyCover == nil else { return }
+    func showPrivacyCover(in window: UIWindow?, force: Bool = false) {
+        guard privacyCoverEnabled, privacyCover == nil, let window else { return }
         if !force && (nfcSession != nil || authenticating) { return }
-        let window = self.window ?? UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.windows.first(where: { $0.isKeyWindow }) }.first
-        guard let window = window else { return }
         let cover = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
         cover.frame = window.bounds
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -373,7 +391,7 @@ struct NfcTagMasterShortcuts: AppShortcutsProvider {
         privacyCover = cover
     }
 
-    private func removePrivacyCover() {
+    func removePrivacyCover() {
         privacyCover?.removeFromSuperview()
         privacyCover = nil
     }
