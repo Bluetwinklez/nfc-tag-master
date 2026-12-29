@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SUBMIT_ARGS: check
+  SUBMIT_ARGS: submit 1.8.0
 
 jobs:
   submission:
