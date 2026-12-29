@@ -28,7 +28,7 @@ def get(api, path, **query):
 def report(api, version):
     """Prints the state of the version and returns what blocks a submission."""
     vid, a = version["id"], version["attributes"]
-    app_id = get(api, f"/appStoreVersions/{vid}/app")["id"]
+    app_id = get(api, "/apps", **{"filter[bundleId]": os.environ["IOS_BUNDLE_ID"]})[0]["id"]
     missing = []
     print(f"Version {a['versionString']}: {a.get('appVersionState')}, "
           f"release: {a.get('releaseType')}, earliest: {a.get('earliestReleaseDate')}, "
@@ -51,7 +51,7 @@ def report(api, version):
         print(f"  available build {x['version']} {x['uploadedDate'][:10]} {x['processingState']} "
               f"expired={x['expired']} nonExemptEncryption={x.get('usesNonExemptEncryption')}")
 
-    for loc in get(api, f"/appStoreVersions/{vid}/appStoreVersionLocalizations", limit="50"):
+    for loc in get(api, f"/appStoreVersions/{vid}/appStoreVersionLocalizations", limit="50") or []:
         x = loc["attributes"]
         empty = [f for f in ("description", "keywords", "supportUrl", "whatsNew") if not x.get(f)]
         print(f"[{x['locale']}] empty: {empty or 'none'}; support: {x.get('supportUrl')}")
