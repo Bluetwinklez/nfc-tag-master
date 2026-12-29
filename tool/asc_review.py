@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Checks the App Store version being edited, or submits it for review.
 
-  asc_submit.py check            read-only readiness report
-  asc_submit.py submit VERSION   submit that version if nothing is missing
+  asc_review.py check            read-only readiness report
+  asc_review.py submit VERSION   submit that version if nothing is missing
 
 Contact details are never printed, only whether they are filled in.
 """

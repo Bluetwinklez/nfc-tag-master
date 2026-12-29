@@ -1,4 +1,4 @@
-name: App Store submission
+name: App Store review
 
 # Runs only from its own branch: "check" reads, "submit" sends the version
 # to App Review when nothing is missing.
@@ -6,8 +6,8 @@ on:
   push:
     branches: [ops/app-store-submit]
     paths:
-      - 'tool/asc_submit.py'
-      - '.github/workflows/app-submit.yml'
+      - 'tool/asc_review.py'
+      - '.github/workflows/app-review.yml'
 
 permissions:
   contents: read
@@ -38,4 +38,4 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$ASC_ADMIN_PRIVATE_KEY" > "$key"
           export ASC_API_PRIVATE_KEY_PATH="$key"
-          python3 tool/asc_submit.py $SUBMIT_ARGS
+          python3 tool/asc_review.py $SUBMIT_ARGS
