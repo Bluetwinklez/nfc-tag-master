@@ -28,14 +28,14 @@ jobs:
       - name: Check or submit
         env:
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
-          ASC_API_KEY_ID: ${{ secrets.ASC_ADMIN_KEY_ID }}
-          ASC_ADMIN_PRIVATE_KEY: ${{ secrets.ASC_ADMIN_PRIVATE_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_PRIVATE_KEY_BASE64: ${{ secrets.ASC_API_PRIVATE_KEY_BASE64 }}
           IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
         run: |
           set -euo pipefail
           python3 -m pip install --quiet pyjwt cryptography
           key="$RUNNER_TEMP/asc_key.p8"
           trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$ASC_ADMIN_PRIVATE_KEY" > "$key"
+          printf '%s' "$ASC_API_PRIVATE_KEY_BASE64" | base64 -d > "$key"
           export ASC_API_PRIVATE_KEY_PATH="$key"
           python3 tool/asc_review.py $SUBMIT_ARGS
