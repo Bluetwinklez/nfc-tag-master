@@ -2,7 +2,7 @@
 
 iPhone ve Android için NFC etiketlerini okuma, yazma ve yönetme uygulaması. Flutter ile yazıldı; NFC erişimi platform kanalları üzerinden doğrudan Core NFC (iOS) ve `android.nfc` (Android) ile yapılır.
 
-- **Sürüm:** 1.6.0 — değişiklikler için [CHANGELOG.md](CHANGELOG.md)
+- **Sürüm:** 1.8.0 — değişiklikler için [CHANGELOG.md](CHANGELOG.md)
 - **Gereksinimler:** iOS 16+ (iPhone 8 ve sonrası), Android 7.0+ (NFC donanımı)
 - **Diller:** Türkçe, English, Deutsch, Français, Español, Italiano, Português, Русский, العربية, 日本語, 简体中文, 한국어, Nederlands, Українська
 - **Gizlilik:** Hesap, sunucu, reklam veya takip yok — [docs/PRIVACY.md](docs/PRIVACY.md)
@@ -61,6 +61,13 @@ iPhone ve Android için NFC etiketlerini okuma, yazma ve yönetme uygulaması. F
 - Apple Watch uygulaması: son okumalar ve tek dokunuşla defter girişi (`ios/NfcWatch`)
 - iCloud yedekleme (anahtar-değer deposu; imzalama profili izin verdiğinde)
 - TestFlight iş akışı tüm hedeflerin kimlik ve profillerini App Store Connect API ile oluşturur (Admin anahtarı gerekir; yoksa widget ve saat olmadan derler)
+
+**1.7.0**
+- Etiket sağlık testi: 0–100 puan ve ne yapılacağına dair öneriler
+- Hazine avı: sıralı ipuçlarını etiketlere yazma, süre ve en iyi süre kaydı
+
+**1.8.0**
+- Günlük araçlar: birim çevirici, hesap bölüşme, şifre üretici, zar ve kura, sayaç
 
 **Görünüm**
 - Açık/koyu tema, tanıtım rehberi, titreşim ve ses ayarları
