@@ -13,8 +13,8 @@ The iOS and Android application interfaces support 14 languages. Preparing Engli
 | App name | NFC Tools: Read & Write |
 | Primary category | Utilities |
 | Suggested secondary category | Productivity |
-| Privacy policy | https://github.com/Bluetwinklez/app-/blob/main/docs/PRIVACY.md |
-| Support | https://github.com/Bluetwinklez/app- |
+| Privacy policy | https://github.com/Bluetwinklez/nfc-tag-master/blob/main/docs/PRIVACY.md |
+| Support | https://github.com/Bluetwinklez/nfc-tag-master |
 | Copyright | 2026 Bluetwinklez |
 | Pricing | Free — confirm in App Store Connect |
 | Minimum iOS | 16.0 |

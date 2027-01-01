@@ -67,9 +67,9 @@ Introducing NFC Tools: Read & Write—a clearer name for the same NFC utility. T
 
 **Suggested secondary category:** Productivity
 
-**Privacy policy URL:** https://github.com/Bluetwinklez/app-/blob/main/docs/PRIVACY.md
+**Privacy policy URL:** https://github.com/Bluetwinklez/nfc-tag-master/blob/main/docs/PRIVACY.md
 
-**Support URL:** https://github.com/Bluetwinklez/app-
+**Support URL:** https://github.com/Bluetwinklez/nfc-tag-master
 
 ## Google Play — English (US)
 

@@ -89,7 +89,7 @@ Play Console → Politika → **Uygulama içeriği**:
 
 | Form | Cevap |
 |---|---|
-| Gizlilik politikası | https://github.com/Bluetwinklez/app-/blob/main/docs/PRIVACY.md |
+| Gizlilik politikası | https://github.com/Bluetwinklez/nfc-tag-master/blob/main/docs/PRIVACY.md |
 | Reklamlar | Reklam içermiyor |
 | Uygulama erişimi | Tüm işlevler özel erişim olmadan kullanılabilir |
 | İçerik derecelendirmesi | Kategori: Yardımcı programlar; şiddet, cinsellik, kumar vb. sorularına "Hayır" |

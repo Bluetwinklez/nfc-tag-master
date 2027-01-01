@@ -8,7 +8,7 @@ Security fixes are developed against the current maintained code on `main`. Olde
 
 **Do not disclose exploitable details, credentials, private NFC tag contents or personal data in a public issue.**
 
-Use [GitHub private vulnerability reporting](https://github.com/Bluetwinklez/app-/security/advisories/new) if it is enabled for this repository. If that option is unavailable, open a general issue requesting a private reporting channel **without describing the exploit or posting sensitive data**. Never attach real backups, access tokens or NFC tag dumps.
+Use [GitHub private vulnerability reporting](https://github.com/Bluetwinklez/nfc-tag-master/security/advisories/new) if it is enabled for this repository. If that option is unavailable, open a general issue requesting a private reporting channel **without describing the exploit or posting sensitive data**. Never attach real backups, access tokens or NFC tag dumps.
 
 Please include affected app version, operating system, reproduction steps using synthetic data, observed impact and a proposed mitigation when possible. Do not test against devices, tags, accounts or systems you do not control.
 

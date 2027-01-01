@@ -4,7 +4,7 @@ Yeni bir oturumda bunu kopyalayıp yapıştır, `[...]` yerlerini doldur.
 
 ```
 Yeni bir iPhone (ve isteğe bağlı Android) uygulaması yapıp App Store'a yükleyeceğiz.
-NFC Tag Master'da (github.com/Bluetwinklez/app-) kurduğumuz düzenin aynısını kullan:
+NFC Tag Master'da (github.com/Bluetwinklez/nfc-tag-master) kurduğumuz düzenin aynısını kullan:
 oradaki .github/workflows/testflight.yml, tool/asc_provision.py, tool/asc_status.py,
 docs/APP_STORE_RELEASE.md ve docs/STORE_LISTING.md dosyalarını örnek al.
 
